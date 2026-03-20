@@ -123,6 +123,10 @@ automatically-unhide-macos-hidden-apps = true
     run = ['move-node-to-workspace 2 --focus-follows-window']
 
 [[on-window-detected]]
+    if.app-id = 'com.cmuxterm.app' # cmux
+    run = ['move-node-to-workspace 2 --focus-follows-window']
+
+[[on-window-detected]]
     if.app-id = 'com.todesktop.230313mzl4w4u92' # Cursor
     run = 'move-node-to-workspace 3 --focus-follows-window'
 
