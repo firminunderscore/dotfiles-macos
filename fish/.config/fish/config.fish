@@ -52,6 +52,8 @@ alias tm="zellij" # Start Zellij
 alias tml="zellij list-sessions" # List Zellij sessions
 alias tmd="zellij delete-all-sessions -f" # Delete all Zellij sessions
 alias hcs="history clear-session && clear" # History clear session
+alias cc="claude --enable-auto-mode" # Claude Code auto mode
+alias ccs="claude --dangerously-skip-permissions"
 alias readme_edit="open -a marktext README.md" # Edit README in MarkText
 
 # Function to wait for a command to finish executing

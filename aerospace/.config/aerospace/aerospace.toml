@@ -1,47 +1,25 @@
-# You can use it to add commands that run after login to macOS user session.
-# 'start-at-login' needs to be 'true' for 'after-login-command' to work
-# Available commands: https://nikitabobko.github.io/AeroSpace/commands
 after-login-command = []
 
 # after-startup-command = [
-#   'exec-and-forget borders active_color=0xffe1e3e4 inactive_color=0xff494d64 width=5.0'
+#   'exec-and-forget borders active_color=0xffe1e3e4 inactive_color=0xff494d64 width=1.0'
 # ]
 
-# Start AeroSpace at login
 start-at-login = true
 
-# Normalizations. See: https://nikitabobko.github.io/AeroSpace/guide#normalization
 enable-normalization-flatten-containers = true
 enable-normalization-opposite-orientation-for-nested-containers = true
 
-# See: https://nikitabobko.github.io/AeroSpace/guide#layouts
-# The 'accordion-padding' specifies the size of accordion padding
-# You can set 0 to disable the padding feature
 accordion-padding = 30
 
-# Possible values: tiles|accordion
 default-root-container-layout = 'tiles'
 
-# Possible values: horizontal|vertical|auto
-# 'auto' means: wide monitor (anything wider than high) gets horizontal orientation,
-#               tall monitor (anything higher than wide) gets vertical orientation
 default-root-container-orientation = 'auto'
 
-# Mouse follows focus when focused monitor changes
-# Drop it from your config, if you don't like this behavior
-# See https://nikitabobko.github.io/AeroSpace/guide#on-focus-changed-callbacks
-# See https://nikitabobko.github.io/AeroSpace/commands#move-mouse
-# Fallback value (if you omit the key): on-focused-monitor-changed = []
 on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
 
-# You can effectively turn off macOS "Hide application" (cmd-h) feature by toggling this flag
-# Useful if you don't use this macOS feature, but accidentally hit cmd-h or cmd-alt-h key
-# Also see: https://nikitabobko.github.io/AeroSpace/goodies#disable-hide-app
 automatically-unhide-macos-hidden-apps = true
 
 # Run Sketchybar together with AeroSpace
-# sketchbar has a built-in detection of already running process,
-# so it won't be run twice on AeroSpace restart
 # after-startup-command = ['exec-and-forget sketchybar']
 
 # Notify Sketchybar about workspace change
@@ -52,7 +30,6 @@ automatically-unhide-macos-hidden-apps = true
 [key-mapping]
     preset = 'qwerty'
 
-# Gaps between windows (inner-*) and between monitor edges (outer-*).
 [gaps]
     [gaps.inner]
     horizontal = 6
@@ -67,7 +44,6 @@ automatically-unhide-macos-hidden-apps = true
     top = 8
     right = 8
     
-# 'main' binding mode declaration
 [mode.main.binding]
     # cmd-ctrl-alt -> Raycast hyper key (capslock)
     cmd-ctrl-alt-1 = 'workspace 1'
@@ -93,6 +69,7 @@ automatically-unhide-macos-hidden-apps = true
     cmd-ctrl-alt-shift-9 = 'move-node-to-workspace 9 --focus-follows-window'
     cmd-ctrl-alt-shift-0 = 'move-node-to-workspace 10 --focus-follows-window'
 
+    # Hyper key + hjkl -> Focus adjacent windows
     cmd-ctrl-alt-h = 'focus left'
     cmd-ctrl-alt-j = 'focus down'
     cmd-ctrl-alt-k = 'focus up'
@@ -118,13 +95,32 @@ automatically-unhide-macos-hidden-apps = true
     9 = 'secondary'
     10 = 'secondary'
 
+
+# Make Finder windows float
+
+[[on-window-detected]]
+    if.app-id = 'com.apple.finder' # Finder
+    run = 'layout floating'
+
+
+# Browser
+
+[[on-window-detected]]
+    if.app-id = 'app.zen-browser.zen' # Zen (browser)
+    run = ['move-node-to-workspace 1 --focus-follows-window']
+
+[[on-window-detected]]
+    if.app-id = 'com.vivaldi.Vivaldi' # Vivaldi (browser)
+    run = ['move-node-to-workspace 1 --focus-follows-window']
+
+
+# Terminal
 [[on-window-detected]]
     if.app-id = 'com.mitchellh.ghostty' # Ghostty
     run = ['move-node-to-workspace 2 --focus-follows-window']
 
-[[on-window-detected]]
-    if.app-id = 'com.cmuxterm.app' # cmux
-    run = ['move-node-to-workspace 2 --focus-follows-window']
+
+# Code Editor
 
 [[on-window-detected]]
     if.app-id = 'com.todesktop.230313mzl4w4u92' # Cursor
@@ -138,25 +134,23 @@ automatically-unhide-macos-hidden-apps = true
     if.app-id = 'com.microsoft.VSCodeInsiders' # VS Code Insiders
     run = 'move-node-to-workspace 3 --focus-follows-window'
 
-[[on-window-detected]]
-    if.app-id = 'app.zen-browser.zen' # Zen (browser)
-    run = ['move-node-to-workspace 1 --focus-follows-window']
 
-[[on-window-detected]]
-    if.app-id = 'com.vivaldi.Vivaldi' # Vivaldi (browser)
-    run = ['move-node-to-workspace 1 --focus-follows-window']
-
-[[on-window-detected]]
-    if.app-id = 'com.apple.finder' # Finder
-    run = 'layout floating'
+# AI
 
 [[on-window-detected]]
     if.app-id = 'com.anthropic.claudefordesktop' # Claude
     run = ['move-node-to-workspace 4 --focus-follows-window']
 
 [[on-window-detected]]
+    if.app-id = 'com.t3tools.t3code' # T3 Code
+    run = ['move-node-to-workspace 4 --focus-follows-window']
+
+[[on-window-detected]]
     if.app-id = 'org.whispersystems.signal-desktop' # Signal
     run = ['move-node-to-workspace 9 --focus-follows-window']
+
+
+# Social/Communication
 
 [[on-window-detected]]
     if.app-id = 'com.hnc.Discord' # Discord
@@ -165,6 +159,9 @@ automatically-unhide-macos-hidden-apps = true
 [[on-window-detected]]
     if.app-id = 'com.spikehd.dorion' # Dorion
     run = ['move-node-to-workspace 9 --focus-follows-window']
+
+
+# Music
 
 [[on-window-detected]]
     if.app-id = 'com.apple.Music' # Music
