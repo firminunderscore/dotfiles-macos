@@ -194,12 +194,31 @@ link_wm_config() {
     fi
 }
 
+# AeroSpace only applies start-at-login when it loads its config: reload once with false,
+# then restore the file so the tracked config keeps start-at-login = true
+disable_aerospace_autostart() {
+    [[ -d /Applications/AeroSpace.app ]] || return 0
+    local cfg
+    for cfg in ~/.config/aerospace/aerospace.toml ~/.aerospace.toml; do
+        [[ -f $cfg ]] && break
+    done
+    [[ -f $cfg ]] || { log_warn "AeroSpace config not found, skipping start-at-login"; return 0; }
+    cfg=$(realpath "$cfg") # sed -i would replace a symlink with a plain file
+
+    log_info "Disabling AeroSpace start at login..."
+    pgrep -xq AeroSpace || { open -a AeroSpace; sleep 3; }
+    sed -i '' 's/^start-at-login = true/start-at-login = false/' "$cfg"
+    aerospace reload-config || log_warn "AeroSpace reload failed: remove it in System Settings > General > Login Items"
+    sed -i '' 's/^start-at-login = false/start-at-login = true/' "$cfg"
+}
+
 migrate_to_spaceman() {
     log_info "Migrating from AeroSpace to Spaceman..."
     WM=spaceman
     install_wm
     link_wm_config
 
+    disable_aerospace_autostart
     log_info "Stopping AeroSpace..."
     osascript -e 'quit app "AeroSpace"' 2>/dev/null || true
     read -p "Uninstall AeroSpace? (y/n) " -n 1 -r
@@ -208,7 +227,7 @@ migrate_to_spaceman() {
         stow -D aerospace 2>/dev/null || true
         brew uninstall --cask aerospace || log_warn "Failed to uninstall AeroSpace"
     else
-        log_warn "AeroSpace is kept but still starts at login: remove it in System Settings > General > Login Items"
+        log_info "AeroSpace kept (installed, not started at login)"
     fi
 
     open -a Spaceman
