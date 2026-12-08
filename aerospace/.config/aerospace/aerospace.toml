@@ -9,7 +9,7 @@ start-at-login = true
 enable-normalization-flatten-containers = true
 enable-normalization-opposite-orientation-for-nested-containers = true
 
-accordion-padding = 30
+accordion-padding = 20
 
 default-root-container-layout = 'tiles'
 
@@ -27,22 +27,27 @@ automatically-unhide-macos-hidden-apps = true
 #     'sketchybar --trigger aerospace_workspace_change FOCUSED_WORKSPACE=$AEROSPACE_FOCUSED_WORKSPACE'
 # ]
 
+# Sticky PiP workaround: move PiP windows to current workspace on every switch
+exec-on-workspace-change = ['/bin/bash', '-c',
+    '/Users/firmin/.config/aerospace/pip-sticky.sh'
+]
+
 [key-mapping]
     preset = 'qwerty'
 
 [gaps]
     [gaps.inner]
-    horizontal = 6
-    vertical =   6
+    horizontal = 8
+    vertical =   8
     [gaps.outer]
-    left =       8
-    bottom =     8
+    left =       10
+    bottom =     10
     # top = [
     #     { monitor."Built-in Retina Display" = 10 }, # Built-in Retina Display (notch)
     #     42
     # ]
-    top = 8
-    right = 8
+    top = 10
+    right = 10
     
 [mode.main.binding]
     # cmd-ctrl-alt -> Raycast hyper key (capslock)
@@ -105,18 +110,32 @@ automatically-unhide-macos-hidden-apps = true
 
 # Browser
 
+# PiP windows: float them and don't assign a workspace (the pip-sticky.sh script handles moving them)
+[[on-window-detected]]
+    if.window-title-regex-substring = 'picture.in.picture|picture-in-picture'
+    run = 'layout floating'
+
 [[on-window-detected]]
     if.app-id = 'app.zen-browser.zen' # Zen (browser)
     run = ['move-node-to-workspace 1 --focus-follows-window']
 
 [[on-window-detected]]
+    if.app-id = 'net.imput.helium' # Helium (browser)
+    run = ['move-node-to-workspace 1 --focus-follows-window']
+
+[[on-window-detected]]
     if.app-id = 'com.vivaldi.Vivaldi' # Vivaldi (browser)
+    if.window-title-regex-substring = 'vivaldi'
     run = ['move-node-to-workspace 1 --focus-follows-window']
 
 
 # Terminal
 [[on-window-detected]]
     if.app-id = 'com.mitchellh.ghostty' # Ghostty
+    run = ['move-node-to-workspace 2 --focus-follows-window']
+
+[[on-window-detected]]
+    if.app-id = 'com.superlogical.rex' # Rex
     run = ['move-node-to-workspace 2 --focus-follows-window']
 
 
@@ -132,6 +151,10 @@ automatically-unhide-macos-hidden-apps = true
 
 [[on-window-detected]]
     if.app-id = 'com.microsoft.VSCodeInsiders' # VS Code Insiders
+    run = 'move-node-to-workspace 3 --focus-follows-window'
+
+[[on-window-detected]]
+    if.app-id = 'dev.zed.Zed' # Zed
     run = 'move-node-to-workspace 3 --focus-follows-window'
 
 
@@ -157,7 +180,11 @@ automatically-unhide-macos-hidden-apps = true
     run = ['move-node-to-workspace 9 --focus-follows-window']
 
 [[on-window-detected]]
-    if.app-id = 'com.spikehd.dorion' # Dorion
+    if.app-id = 'app.legcord.Legcord' # Legcord
+    run = ['move-node-to-workspace 9 --focus-follows-window']
+
+[[on-window-detected]]
+    if.app-id = 'dev.vencord.vesktop' # Vesktop
     run = ['move-node-to-workspace 9 --focus-follows-window']
 
 
@@ -175,3 +202,6 @@ automatically-unhide-macos-hidden-apps = true
     if.app-id = 'com.qobuz.desktop' # Qobuz
     run = ['move-node-to-workspace 10 --focus-follows-window']
 
+[[on-window-detected]]
+    if.app-id = 'com.qobuz.desktop.beta' # Qobuz Beta
+    run = ['move-node-to-workspace 10 --focus-follows-window']

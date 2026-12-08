@@ -1,0 +1,207 @@
+version = 1
+
+[settings]
+# ponytail: centers on the focused window, not the monitor (no monitor-change hook in Spaceman)
+mouse_follows_focus = "window"
+per_display_workspaces = false
+
+[settings.gaps]
+inner = 9
+outer = 10
+top = 9
+bottom = 9
+left = 9
+right = 9
+
+# Hyper (capslock via Raycast) = ctrl+alt+cmd. Built-ins move to it:
+# hyper+1..0 switch, hyper+shift+1..0 move, hyper+hjkl focus, hyper+shift+hjkl move-direction
+[shortcuts]
+modifier = "ctrl+alt+cmd"
+
+[shortcuts.bindings]
+# Move window to workspace with focus following (AeroSpace --focus-follows-window)
+"ctrl+alt+cmd+shift+1" = "move 1 --follow"
+"ctrl+alt+cmd+shift+2" = "move 2 --follow"
+"ctrl+alt+cmd+shift+3" = "move 3 --follow"
+"ctrl+alt+cmd+shift+4" = "move 4 --follow"
+"ctrl+alt+cmd+shift+5" = "move 5 --follow"
+"ctrl+alt+cmd+shift+6" = "move 6 --follow"
+"ctrl+alt+cmd+shift+7" = "move 7 --follow"
+"ctrl+alt+cmd+shift+8" = "move 8 --follow"
+"ctrl+alt+cmd+shift+9" = "move 9 --follow"
+"ctrl+alt+cmd+shift+0" = "move 10 --follow"
+# AeroSpace alt-* layout keys, closest equivalents
+"alt+f" = "float"        # toggles float/tile (alt-t was tiling)
+"alt+t" = "float"
+"alt+a" = "fullscreen"   # no accordion; Fullscreen Layout is the nearest (AZERTY A = AeroSpace qwerty-preset q)
+"alt+h" = "layout"       # toggles split axis (no per-container horizontal/vertical)
+"alt+v" = "layout"
+"alt+r" = "balance"      # no flatten-workspace-tree; join-with (alt-o/p) has no equivalent
+
+# Rules: first match wins
+
+# PiP: shown on every workspace (replaces pip-sticky.sh)
+[[rules]]
+title_contains = "picture-in-picture"
+action = "pin"
+
+[[rules]]
+title_contains = "picture in picture"
+action = "pin"
+
+[[rules]]
+bundle_id = "com.apple.finder"
+action = "float"
+
+# Browser -> 1
+[[rules]]
+bundle_id = "app.zen-browser.zen"
+action = "route"
+workspace = 1
+windows = "all"
+
+[[rules]]
+bundle_id = "net.imput.helium"
+action = "route"
+workspace = 1
+windows = "all"
+
+[[rules]]
+bundle_id = "com.vivaldi.Vivaldi"
+title_contains = "vivaldi"
+action = "route"
+workspace = 1
+windows = "all"
+
+# Terminal -> 2
+[[rules]]
+bundle_id = "com.mitchellh.ghostty"
+action = "route"
+workspace = 2
+windows = "all"
+
+[[rules]]
+bundle_id = "com.superlogical.rex"
+action = "route"
+workspace = 2
+windows = "all"
+
+# Code editor -> 3
+[[rules]]
+bundle_id = "com.todesktop.230313mzl4w4u92"
+action = "route"
+workspace = 3
+windows = "all"
+
+[[rules]]
+bundle_id = "com.microsoft.VSCode"
+action = "route"
+workspace = 3
+windows = "all"
+
+[[rules]]
+bundle_id = "com.microsoft.VSCodeInsiders"
+action = "route"
+workspace = 3
+windows = "all"
+
+[[rules]]
+bundle_id = "dev.zed.Zed"
+action = "route"
+workspace = 3
+windows = "all"
+
+# AI -> 4
+[[rules]]
+bundle_id = "com.anthropic.claudefordesktop"
+action = "route"
+workspace = 4
+windows = "all"
+
+[[rules]]
+bundle_id = "com.t3tools.t3code"
+action = "route"
+workspace = 4
+windows = "all"
+
+# Social -> 9
+[[rules]]
+bundle_id = "org.whispersystems.signal-desktop"
+action = "route"
+workspace = 9
+windows = "all"
+
+[[rules]]
+bundle_id = "com.hnc.Discord"
+action = "route"
+workspace = 9
+windows = "all"
+
+[[rules]]
+bundle_id = "app.legcord.Legcord"
+action = "route"
+workspace = 9
+windows = "all"
+
+[[rules]]
+bundle_id = "dev.vencord.vesktop"
+action = "route"
+workspace = 9
+windows = "all"
+
+# Music -> 10
+[[rules]]
+bundle_id = "com.apple.Music"
+action = "route"
+workspace = 10
+windows = "all"
+
+[[rules]]
+bundle_id = "com.spotify.client"
+action = "route"
+workspace = 10
+windows = "all"
+
+[[rules]]
+bundle_id = "com.qobuz.desktop"
+action = "route"
+workspace = 10
+windows = "all"
+
+[[rules]]
+bundle_id = "com.qobuz.desktop.beta"
+action = "route"
+workspace = 10
+windows = "all"
+
+# Workspaces 9 and 10 on the secondary monitor
+[[workspaces]]
+workspace = 9
+monitor = "secondary"
+
+[[workspaces]]
+workspace = 10
+monitor = "secondary"
+
+[[workspaces]]
+workspace = 6
+monitor = "main"
+
+[[workspaces]]
+workspace = 7
+monitor = "main"
+
+[[workspaces]]
+workspace = 8
+monitor = "main"
+
+[[workspaces]]
+workspace = 1
+launch = "net.imput.helium"
+
+[[workspaces]]
+workspace = 2
+launch = "com.superlogical.rex"
+
+[labs]
+swipe_scrub = true

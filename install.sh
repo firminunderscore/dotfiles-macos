@@ -158,6 +158,77 @@ setup_sketchybar() {
 }
 
 # ==============================================================================
+# WINDOW MANAGER (AeroSpace or Spaceman, never both)
+# ==============================================================================
+choose_wm() {
+    [[ -n "$WM" ]] && return
+    echo "Window manager:"
+    echo "  1) AeroSpace"
+    echo "  2) Spaceman"
+    read -p "Choice (1/2) " -n 1 -r
+    echo ""
+    if [[ $REPLY == 2 ]]; then WM=spaceman; else WM=aerospace; fi
+}
+
+install_wm() {
+    choose_wm
+    local cask=aerospace
+    [[ $WM == spaceman ]] && cask=anomalyco/tap/spaceman
+    if brew list --cask "$WM" &>/dev/null; then
+        log_info "$WM already installed"
+    else
+        log_info "Installing $WM..."
+        brew install --cask "$cask" || log_warn "Failed to install $WM"
+    fi
+}
+
+link_wm_config() {
+    choose_wm
+    cd "$SCRIPT_DIR"
+    log_info "Stowing $WM..."
+    stow --restow "$WM" 2>/dev/null || log_warn "Failed to stow $WM (conflicts may exist)"
+    if [[ $WM == spaceman ]]; then
+        # Spaceman only reads its config from Application Support (its own writes keep the symlink)
+        mkdir -p ~/Library/Application\ Support/Spaceman
+        ln -sf ~/.config/spaceman/config.toml ~/Library/Application\ Support/Spaceman/config.toml
+    fi
+}
+
+migrate_to_spaceman() {
+    log_info "Migrating from AeroSpace to Spaceman..."
+    WM=spaceman
+    install_wm
+    link_wm_config
+
+    log_info "Stopping AeroSpace..."
+    osascript -e 'quit app "AeroSpace"' 2>/dev/null || true
+    read -p "Uninstall AeroSpace? (y/n) " -n 1 -r
+    echo ""
+    if [[ $REPLY =~ ^[Yy]$ ]]; then
+        stow -D aerospace 2>/dev/null || true
+        brew uninstall --cask aerospace || log_warn "Failed to uninstall AeroSpace"
+    else
+        log_warn "AeroSpace is kept but still starts at login: remove it in System Settings > General > Login Items"
+    fi
+
+    open -a Spaceman
+    sleep 3
+    spaceman ctl open-accessibility || true
+    echo "Grant Spaceman Accessibility access, then press any key..."
+    read -n 1 -s
+    # Spaceman only picks up the Accessibility permission after a restart
+    spaceman ctl quit || true
+    sleep 2
+    open -a Spaceman
+    sleep 3
+    if spaceman ctl settings | grep -q '"launch_at_login":"disabled"'; then
+        spaceman ctl toggle-launch-at-login || true
+    fi
+    spaceman ctl status || true
+    log_info "Migration complete!"
+}
+
+# ==============================================================================
 # 3. DOTFILES (STOW)
 # ==============================================================================
 install_dotfiles() {
@@ -179,7 +250,6 @@ install_dotfiles() {
     mkdir -p ~/.config/fish # Ensure fish config folder exists so stow links files, not the folder
     
     local PACKAGES=(
-        aerospace
         fastfetch
         fish
         ghostty
@@ -187,13 +257,15 @@ install_dotfiles() {
         starship
         tmux
     )
-    
+
     for package in "${PACKAGES[@]}"; do
         if [[ -d "$package" ]]; then
             log_info "Stowing $package..."
             stow --restow "$package" 2>/dev/null || log_warn "Failed to stow $package (conflicts may exist)"
         fi
     done
+
+    link_wm_config
 }
 
 # ==============================================================================
@@ -290,6 +362,7 @@ show_usage() {
     echo "  --dotfiles   Link dotfiles only (stow)"
     echo "  --packages   Install Homebrew & packages only"
     echo "  --macos      Apply macOS preferences only"
+    echo "  --migrate-spaceman  Switch from AeroSpace to Spaceman (uses spaceman/ config)"
     echo "  --help       Show this help message"
 }
 
@@ -303,6 +376,7 @@ run_full_setup() {
     echo "This script will install:"
     echo "  - Xcode CLI & Homebrew"
     echo "  - Packages & Apps"
+    echo "  - Window manager (AeroSpace or Spaceman)"
     echo "  - Dotfiles (stow)"
     echo "  - macOS Preferences"
     echo ""
@@ -312,10 +386,12 @@ run_full_setup() {
         log_warn "Aborted"
         exit 1
     fi
+    choose_wm
     
     install_xcode_cli
     install_homebrew
     install_packages
+    install_wm
     install_dotfiles
     setup_fish
     # setup_sketchybar (I don't use it anymore)
@@ -342,11 +418,15 @@ else
                 install_xcode_cli
                 install_homebrew
                 install_packages
+                install_wm
                 setup_fish
                 # setup_sketchybar (I don't use it anymore)
                 ;;
             --macos)
                 setup_macos_preferences
+                ;;
+            --migrate-spaceman)
+                migrate_to_spaceman
                 ;;
             --all)
                 run_full_setup

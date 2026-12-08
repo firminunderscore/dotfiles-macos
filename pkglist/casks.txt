@@ -23,7 +23,6 @@ spotify
 font-hack-nerd-font
 font-sf-pro
 shottr
-aerospace
 thow@beta
 blip
 linearmouse

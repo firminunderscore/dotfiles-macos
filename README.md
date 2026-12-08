@@ -15,6 +15,7 @@ Options:
   --dotfiles   Link dotfiles only (stow)
   --packages   Install Homebrew & packages only
   --macos      Apply macOS preferences only
+  --migrate-spaceman  Switch from AeroSpace to Spaceman (uses spaceman/ config)
   --help       Show this help message
 ```
 
